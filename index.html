@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Devis Simple</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-navbar {
+            background: #34495e;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .form-container {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: white;
+            font-size: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 8px;
+            height: fit-content;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-info {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #d35400;
+        }
+
+        .total-section {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        .grand-total {
+            font-size: 18px;
+            font-weight: bold;
+            color: #27ae60;
+            border-top: 2px solid #34495e;
+            padding-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        /* Styles pour le tableau */
+        .items-table-container {
+            background: white;
+            border-radius: 6px;
+            padding: 12px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .items-table th {
+            background: #34495e;
+            color: white;
+            padding: 8px 6px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .items-table td {
+            padding: 6px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .items-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                max-width: 95%;
+            }
+            
+            .form-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-group {
+                min-width: auto;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-right: 0;
+                margin-top: 8px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .items-table-container {
+                padding: 8px;
+            }
+            
+            .items-table th,
+            .items-table td {
+                padding: 6px 4px;
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 8px;
+            }
+            
+            h1 {
+                font-size: 1.3em;
+                margin-bottom: 10px;
+            }
+            
+            .form-navbar {
+                padding: 10px;
+            }
+            
+            .form-navbar h2 {
+                font-size: 1.1em;
+                margin-bottom: 10px;
+            }
+            
+            input {
+                padding: 6px;
+                font-size: 11px;
+            }
+            
+            .total-section {
+                padding: 12px;
+            }
+            
+            .grand-total {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Application de Devis</h1>
+        
+        <div class="form-navbar">
+            <h2 style="color: white; margin-bottom: 12px; text-align: center; font-size: 1.1em;">Ajouter un Article</h2>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="item-name">Nom de l'article</label>
+                    <input type="text" id="item-name" placeholder="Nom de l'article">
+                </div>
+                <div class="form-group">
+                    <label for="item-price">Prix unitaire (GNF)</label>
+                    <input type="number" id="item-price" min="0" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="item-quantity">Quantité</label>
+                    <input type="number" id="item-quantity" min="1" value="1">
+                </div>
+                <button id="add-item-btn" class="btn btn-primary">Ajouter l'article</button>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <h2 style="font-size: 1.2em; margin-bottom: 12px; color: #2c3e50;">Devis en cours</h2>
+            <div id="items-container">
+                <div class="empty-state">
+                    <p>Aucun article ajouté</p>
+                    <p>Commencez par ajouter des articles à votre devis</p>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div class="grand-total">
+                    <span>Total général:</span>
+                    <span id="grand-total">0.00 GNF</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="show-total-btn" class="btn btn-info">Afficher Total</button>
+                <button id="download-pdf" class="btn btn-success">Télécharger PDF</button>
+                <button id="reset-invoice" class="btn btn-danger">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Références aux éléments
+            const addItemBtn = document.getElementById('add-item-btn');
+            const downloadPdfBtn = document.getElementById('download-pdf');
+            const resetInvoiceBtn = document.getElementById('reset-invoice');
+            const showTotalBtn = document.getElementById('show-total-btn');
+            const itemsContainer = document.getElementById('items-container');
+            const grandTotalElement = document.getElementById('grand-total');
+            
+            // Champs du formulaire
+            const itemNameInput = document.getElementById('item-name');
+            const itemPriceInput = document.getElementById('item-price');
+            const itemQuantityInput = document.getElementById('item-quantity');
+            
+            // Tableau pour stocker les articles
+            let items = [];
+            
+            // Fonction pour ajouter un article
+            addItemBtn.addEventListener('click', function() {
+                const name = itemNameInput.value.trim();
+                const price = parseFloat(itemPriceInput.value);
+                const quantity = parseInt(itemQuantityInput.value);
+                
+                // Validation
+                if (!name) {
+                    alert('Veuillez saisir le nom de l\'article');
+                    itemNameInput.focus();
+                    return;
+                }
+                
+                if (isNaN(price) || price <= 0) {
+                    alert('Veuillez saisir un prix valide');
+                    itemPriceInput.focus();
+                    return;
+                }
+                
+                if (isNaN(quantity) || quantity <= 0) {
+                    alert('Veuillez saisir une quantité valide');
+                    itemQuantityInput.focus();
+                    return;
+                }
+                
+                // Calcul du total
+                const total = price * quantity;
+                
+                // Ajouter l'article
+                const item = {
+                    id: Date.now(),
+                    name,
+                    price,
+                    quantity,
+                    total
+                };
+                
+                items.push(item);
+                updateItemsDisplay();
+                
+                // Réinitialiser les champs
+                itemNameInput.value = '';
+                itemPriceInput.value = '';
+                itemQuantityInput.value = '1';
+                itemNameInput.focus();
+            });
+            
+            // Fonction pour supprimer un article
+            function removeItem(id) {
+                items = items.filter(item => item.id !== id);
+                updateItemsDisplay();
+            }
+            
+            // Fonction pour mettre à jour l'affichage
+            function updateItemsDisplay() {
+                itemsContainer.innerHTML = '';
+                
+                if (items.length === 0) {
+                    itemsContainer.innerHTML = `
+                        <div class="empty-state">
+                            <p>Aucun article ajouté</p>
+                            <p>Commencez par ajouter des articles à votre devis</p>
+                        </div>
+                    `;
+                } else {
+                    const tableContainer = document.createElement('div');
+                    tableContainer.className = 'items-table-container';
+                    
+                    const table = document.createElement('table');
+                    table.className = 'items-table';
+                    
+                    // En-tête du tableau
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th class="text-left">Nom</th>
+                                <th class="text-right">Prix U. (GNF)</th>
+                                <th class="text-center">Qté</th>
+                                <th class="text-right">Total (GNF)</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${items.map(item => `
+                                <tr>
+                                    <td class="text-left">${item.name}</td>
+                                    <td class="text-right">${formatNumber(item.price)}</td>
+                                    <td class="text-center">${item.quantity}</td>
+                                    <td class="text-right">${formatNumber(item.total)}</td>
+                                    <td class="text-center">
+                                        <button class="delete-btn" onclick="removeItem(${item.id})">Supprimer</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    `;
+                    
+                    tableContainer.appendChild(table);
+                    itemsContainer.appendChild(tableContainer);
+                }
+                
+                updateTotals();
+            }
+            
+            // Fonction pour formater les nombres (sans "GNF")
+            function formatNumber(amount) {
+                return new Intl.NumberFormat('fr-FR', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(amount);
+            }
+            
+            // Fonction pour formater les montants (avec "GNF")
+            function formatCurrency(amount) {
+                return formatNumber(amount) + ' GNF';
+            }
+            
+            // Fonction pour mettre à jour les totaux
+            function updateTotals() {
+                const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+                grandTotalElement.textContent = formatCurrency(grandTotal);
+            }
+            
+            // Fonction pour afficher le total dans une alerte formatée comme le PDF
+            showTotalBtn.addEventListener('click', function() {
+                if (items.length === 0) {
+                    alert('Aucun article ajouté au devis.');
+                    return;
+                }
+                
+                const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+                
+                // Créer une fenêtre modale personnalisée pour afficher le devis comme dans le PDF
+                const modal = document.createElement('div');
+                modal.style.position = 'fixed';
+                modal.style.top = '0';
+                modal.style.left = '0';
+                modal.style.width = '100%';
+                modal.style.height = '100%';
+                modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+                modal.style.display = 'flex';
+                modal.style.justifyContent = 'center';
+                modal.style.alignItems = 'center';
+                modal.style.zIndex = '1000';
+                
+                const content = document.createElement('div');
+                content.style.backgroundColor = 'white';
+                content.style.padding = '15px';
+                content.style.borderRadius = '8px';
+                content.style.maxWidth = '400px';
+                content.style.width = '90%';
+                content.style.maxHeight = '70vh';
+                content.style.overflowY = 'auto';
+                content.style.fontSize = '12px';
+                
+                // Titre
+                const title = document.createElement('h2');
+                title.textContent = 'DEVIS';
+                title.style.textAlign = 'center';
+                title.style.marginBottom = '15px';
+                title.style.color = '#2c3e50';
+                title.style.fontSize = '1.3em';
+                
+                // Date
+                const today = new Date();
+                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                const date = document.createElement('p');
+                date.textContent = `Date: ${dateStr}`;
+                date.style.marginBottom = '15px';
+                
+                // Tableau
+                const table = document.createElement('table');
+                table.style.width = '100%';
+                table.style.borderCollapse = 'collapse';
+                table.style.marginBottom = '15px';
+                table.style.fontSize = '11px';
+                
+                // En-tête du tableau
+                const thead = document.createElement('thead');
+                thead.innerHTML = `
+                    <tr style="background-color: #34495e; color: white;">
+                        <th style="padding: 6px; text-align: left;">Nom</th>
+                        <th style="padding: 6px; text-align: right;">Prix U.</th>
+                        <th style="padding: 6px; text-align: center;">Qté</th>
+                        <th style="padding: 6px; text-align: right;">Total</th>
+                    </tr>
+                `;
+                
+                // Corps du tableau
+                const tbody = document.createElement('tbody');
+                items.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid #ecf0f1';
+                    row.innerHTML = `
+                        <td style="padding: 5px;">${item.name}</td>
+                        <td style="padding: 5px; text-align: right;">${formatNumber(item.price)}</td>
+                        <td style="padding: 5px; text-align: center;">${item.quantity}</td>
+                        <td style="padding: 5px; text-align: right;">${formatNumber(item.total)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                
+                // Total
+                const totalDiv = document.createElement('div');
+                totalDiv.style.textAlign = 'right';
+                totalDiv.style.marginTop = '15px';
+                totalDiv.style.paddingTop = '8px';
+                totalDiv.style.borderTop = '2px solid #34495e';
+                totalDiv.style.fontSize = '14px';
+                totalDiv.style.fontWeight = 'bold';
+                totalDiv.innerHTML = `Total: ${formatCurrency(grandTotal)}`;
+                
+                // Bouton de fermeture
+                const closeBtn = document.createElement('button');
+                closeBtn.textContent = 'Fermer';
+                closeBtn.style.marginTop = '15px';
+                closeBtn.style.padding = '6px 12px';
+                closeBtn.style.backgroundColor = '#3498db';
+                closeBtn.style.color = 'white';
+                closeBtn.style.border = 'none';
+                closeBtn.style.borderRadius = '4px';
+                closeBtn.style.cursor = 'pointer';
+                closeBtn.style.width = '100%';
+                closeBtn.style.fontSize = '12px';
+                
+                closeBtn.addEventListener('click', function() {
+                    document.body.removeChild(modal);
+                });
+                
+                // Assemblage
+                content.appendChild(title);
+                content.appendChild(date);
+                content.appendChild(table);
+                content.appendChild(totalDiv);
+                content.appendChild(closeBtn);
+                modal.appendChild(content);
+                
+                document.body.appendChild(modal);
+                
+                // Fermer en cliquant en dehors
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                    }
+                });
+            });
+            
+            // Fonction pour réinitialiser
+            resetInvoiceBtn.addEventListener('click', function() {
+                if (confirm('Êtes-vous sûr de vouloir réinitialiser le devis ?')) {
+                    items = [];
+                    updateItemsDisplay();
+                }
+            });
+            
+            // Fonction pour générer le PDF
+            downloadPdfBtn.addEventListener('click', function() {
+                if (items.length === 0) {
+                    alert('Veuillez ajouter au moins un article avant de télécharger le devis.');
+                    return;
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Titre
+                doc.setFontSize(16);
+                doc.text('DEVIS', 105, 15, { align: 'center' });
+                
+                // Date
+                const today = new Date();
+                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                doc.setFontSize(10);
+                doc.text(`Date: ${dateStr}`, 15, 30);
+                
+                // En-tête du tableau
+                let yPosition = 45;
+                doc.setFillColor(52, 73, 94);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(15, yPosition, 180, 8, 'F');
+                doc.text('Nom', 17, yPosition + 5);
+                doc.text('Prix U. (GNF)', 100, yPosition + 5);
+                doc.text('Qté', 150, yPosition + 5);
+                doc.text('Total (GNF)', 170, yPosition + 5);
+                
+                // Articles
+                doc.setTextColor(0, 0, 0);
+                yPosition += 8;
+                
+                items.forEach(item => {
+                    if (yPosition > 270) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    doc.text(item.name, 17, yPosition + 5);
+                    doc.text(formatNumber(item.price), 100, yPosition + 5);
+                    doc.text(item.quantity.toString(), 150, yPosition + 5);
+                    doc.text(formatNumber(item.total), 170, yPosition + 5);
+                    
+                    yPosition += 8;
+                });
+                
+                // Total
+                const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
+                
+                yPosition += 8;
+                doc.setFontSize(12);
+                doc.text(`Total: ${formatNumber(grandTotal)} GNF`, 150, yPosition);
+                
+                // Télécharger
+                doc.save('devis.pdf');
+            });
+            
+            // Exposer la fonction removeItem globalement pour les boutons
+            window.removeItem = removeItem;
+            
+            // Permettre l'ajout avec la touche Entrée
+            const inputs = [itemNameInput, itemPriceInput, itemQuantityInput];
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addItemBtn.click();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
